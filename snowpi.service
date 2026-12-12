@@ -1,0 +1,25 @@
+[Unit]
+Description=SnowPi
+After=network.target
+# Only if you use pigpio (see the README): uncomment these two lines too, so the daemon starts first.
+#After=pigpiod.service
+#Wants=pigpiod.service
+
+[Service]
+Type=simple
+# install-service.sh fills in the user and paths for you. If you edit this by hand instead, change them to match
+# your setup. The user must be in the "gpio" group (the default Raspberry Pi OS user is).
+User=pi
+WorkingDirectory=/home/pi/snowpi
+ExecStart=/usr/bin/python3 /home/pi/snowpi/main.py
+# main.py shuts down cleanly on SIGTERM, so a normal stop switches the LEDs off and frees the pins.
+TimeoutStopSec=10
+# Restart if it crashes, but not after a normal "systemctl stop".
+Restart=on-failure
+RestartSec=5
+# Optional: smoother PWM with pigpio. Leave this commented out unless you have flicker AND pigpiod is installed and
+# running (see the README). With it enabled but pigpiod not running, the service will fail to start.
+#Environment=GPIOZERO_PIN_FACTORY=pigpio
+
+[Install]
+WantedBy=multi-user.target
